@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.env.*
+*.pem
+*.key
+*.exe
+*.test
+*.prof
+*.log
+coverage
+coverage.out
+coverage-*.out
+coverage.html

@@ -1,0 +1,66 @@
+name: Go CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ['.', labs/docker-compose-health, labs/grpc-employee]
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: ${{ matrix.module }}/go.mod
+          cache-dependency-path: ${{ matrix.module }}/go.sum
+
+      - name: Install pinned tools and generate protobuf stubs
+        if: matrix.module == 'labs/grpc-employee'
+        env:
+          PROTOC_VERSION: '33.0'
+        run: |
+          archive="$RUNNER_TEMP/protoc.zip"
+          tool_dir="$RUNNER_TEMP/protobuf"
+          export GOBIN="$RUNNER_TEMP/go-proto-tools"
+          curl --fail --silent --show-error --location \
+            "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/protoc-${PROTOC_VERSION}-linux-x86_64.zip" \
+            --output "$archive"
+          unzip -q "$archive" -d "$tool_dir"
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+          export PATH="$tool_dir/bin:$GOBIN:$PATH"
+          protoc --version
+          protoc-gen-go --version
+          protoc-gen-go-grpc --version
+          protoc --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative proto/employee.proto
+
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [[ -n "$unformatted" ]]; then
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+
+      - name: Verify dependencies
+        run: go mod verify
+
+      - name: Vet
+        run: go vet -mod=readonly ./...
+
+      - name: Test
+        run: go test -mod=readonly ./...
+
+      - name: Validate Compose configuration
+        if: matrix.module == 'labs/docker-compose-health'
+        env:
+          POSTGRES_PASSWORD: ci-config-validation-only
+        run: docker compose config --quiet
