@@ -1,5 +1,7 @@
 # Go Learning Lab
 
+[![Go CI](https://github.com/VenkateshKrishnamoorthy89/golang-learning-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VenkateshKrishnamoorthy89/golang-learning-lab/actions/workflows/ci.yml)
+
 A hands-on Go portfolio by a software developer with approximately 15 years of professional Java experience. The examples cover Go's approach to concurrency, HTTP services, persistence, testing, and performance measurement.
 
 ## Start here
@@ -129,6 +131,8 @@ In a second terminal from the same module, run `go run ./client`. The client use
 ## Testing and benchmarking
 
 From the root, run `go mod verify`, `go vet ./...`, and `go test ./...`. The root commands cover the root module. Use the separate module instructions above for Compose and gRPC. Behavior tests exercise aggregation, the order pipeline, Car CRUD, health probes, and retries without live dependencies. The benchmark command reports time and allocations. Compare repeated runs on the same machine before drawing conclusions.
+
+Go CI checks formatting, dependency integrity, vetting, and tests for all three modules. It generates the gRPC stubs from a clean checkout and validates the Compose configuration. Live integration checks require starting the relevant services and exercising the endpoints separately.
 
 ## Engineering Perspectives: Java to Go
 
