@@ -146,7 +146,7 @@ Go CI checks formatting, dependency integrity, vetting, and tests for all three 
 
 ## Scope and limitations
 
-These examples are designed for local technical study. Aggregation dependencies and payment processors are simulated, Car CRUD stores data in memory, and the leak lab intentionally demonstrates a defect. Cache-aside and Compose need live services for runtime checks. The versioned Employee API remains a separate flagship candidate in the original learning workspace.
+These examples are designed for local technical study. Aggregation dependencies and payment processors are simulated, Car CRUD stores data in memory, and the leak lab intentionally demonstrates a defect. Cache-aside and Compose need live services for runtime checks. For a complete, separately published version of the employee management application, see the [Golang Employee API](https://github.com/VenkateshKrishnamoorthy89/golang-employee-api).
 
 ## Acknowledgements
 
